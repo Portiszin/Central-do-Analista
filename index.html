@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Central do Analista</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- SIDEBAR GLOBAL -->
+<nav class="global-sidebar">
+  <div class="brand">
+    <span class="logo">📝</span>
+    <span class="name">Central do Analista</span>
+  </div>
+
+  <ul class="nav-actions">
+    <li class="active" data-section="notes" onclick="switchSection('notes')">
+      <i class="ph ph-note-pencil"></i>
+      <span>NotePad</span>
+    </li>
+
+    <li data-section="manuals" onclick="switchSection('manuals')">
+      <i class="ph ph-book-open"></i>
+      <span>Manuais</span>
+    </li>
+
+    <li data-section="apps" onclick="switchSection('apps')">
+      <i class="ph ph-app-window"></i>
+      <span>Apps</span>
+    </li>
+  </ul>
+
+  <div class="nav-footer">
+    <span class="status">
+      <i class="ph ph-hard-drives"></i>
+      Arquivos salvos localmente
+    </span>
+  </div>
+</nav>
+
+<!-- SIDEBAR DE ARQUIVOS -->
+<aside class="files-sidebar">
+
+  <!-- NOTEPAD -->
+  <div id="sidebar-notes" class="sidebar-section active">
+    <div class="tags" id="tags-container"></div>
+    <ul id="file-list" class="file-list"></ul>
+
+    <button class="btn-primary bottom-action" onclick="createFile()">
+      <i class="ph ph-plus"></i> Novo Arquivo
+    </button>
+  </div>
+
+  <!-- MANUAIS -->
+  <div id="sidebar-manuals" class="sidebar-section">
+    <ul id="manuals-list" class="file-list"></ul>
+
+    <input
+      type="file"
+      id="manual-upload"
+      hidden
+      accept=".pdf,.mp4,.jpg,.jpeg,.png,.doc,.docx,.ppt,.pptx"
+    />
+
+    <button
+      class="btn-primary bottom-action"
+      onclick="document.getElementById('manual-upload').click()"
+    >
+      <i class="ph ph-upload"></i> Adicionar Manual
+    </button>
+  </div>
+
+  <!-- APPS -->
+  <div id="sidebar-apps" class="sidebar-section">
+    <ul id="apps-list" class="file-list"></ul>
+
+    <input
+      type="file"
+      id="app-upload"
+      hidden
+      accept=".zip,.rar,.7z,.exe,.msi"
+    />
+
+    <button
+      class="btn-primary bottom-action"
+      onclick="document.getElementById('app-upload').click()"
+    >
+      <i class="ph ph-upload"></i> Adicionar App
+    </button>
+  </div>
+
+</aside>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="content">
+
+  <!-- ========== NOTEPAD ========== -->
+  <section id="section-notes" class="app-section active">
+    <header class="editor-toolbar glass">
+      <input
+        id="current-file"
+        class="file-title"
+        type="text"
+        value="Nenhum arquivo selecionado"
+        disabled
+      />
+      <div class="file-tags" id="file-tags"></div>
+    </header>
+
+    <section id="empty-state" class="empty-state">
+      <i class="ph ph-note-blank"></i>
+      <p>Selecione ou crie um arquivo para começar</p>
+    </section>
+
+    <textarea
+      id="editor"
+      class="editor"
+      placeholder="Comece a escrever..."
+    ></textarea>
+
+    <!-- FABs NOTEPAD -->
+    <div class="note-fab">
+      <button class="fab fab-save" onclick="saveFile()" title="Salvar">
+        <i class="ph ph-floppy-disk"></i>
+      </button>
+      <button class="fab fab-delete" onclick="deleteFile()" title="Excluir">
+        <i class="ph ph-trash"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== MANUAIS ========== -->
+  <section id="section-manuals" class="app-section">
+
+    <header class="editor-toolbar glass manuals-toolbar">
+      <input
+        id="manual-name"
+        class="file-title file-title-wide"
+        type="text"
+        disabled
+      />
+    </header>
+
+    <div class="manual-content">
+
+      <div class="placeholder" id="manual-empty">
+        <i class="ph ph-book-open"></i>
+        <p>Selecione um manual para visualizar</p>
+      </div>
+
+      <div class="manual-actions hidden" id="manual-actions">
+
+        <div class="manual-viewer" id="manual-viewer"></div>
+
+        <!-- FABs MANUAIS -->
+        <div class="manual-fab">
+          <button
+            class="fab fab-primary"
+            onclick="copyManualToClipboard()"
+            title="Copiar arquivo"
+          >
+            <i class="ph ph-clipboard"></i>
+          </button>
+
+          <button
+            class="fab fab-delete"
+            onclick="deleteManual()"
+            title="Excluir manual"
+          >
+            <i class="ph ph-trash"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== APPS ========== -->
+  <section id="section-apps" class="app-section">
+
+    <header class="editor-toolbar glass apps-toolbar">
+      <input
+        id="app-name"
+        class="file-title file-title-wide"
+        type="text"
+        value="Nenhum app selecionado"
+        disabled
+      />
+    </header>
+
+    <div class="manual-content">
+
+      <div class="placeholder" id="app-empty">
+        <i class="ph ph-app-window"></i>
+        <p>Selecione um app para ver detalhes</p>
+      </div>
+
+      <div class="manual-actions hidden" id="app-actions">
+        <h2 class="app-title-center" id="app-title"></h2>
+        <div class="app-meta-block" id="app-meta"></div>
+      </div>
+
+      <!-- FABs APPS -->
+      <div class="apps-fab">
+        <button
+          class="fab fab-primary"
+          onclick="copyAppToClipboard()"
+          title="Copiar arquivo"
+        >
+          <i class="ph ph-clipboard"></i>
+        </button>
+
+        <button
+          class="fab fab-delete"
+          onclick="deleteApp()"
+          title="Excluir app"
+        >
+          <i class="ph ph-trash"></i>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
